@@ -1,0 +1,119 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Add Quiz - QuizMaster</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin.css}" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+    <div class="container py-5" style="max-width: 600px">
+      <h2 class="fw-bold mb-4">Create New Quiz</h2>
+      <div class="form-card p-4">
+        <form
+          th:action="@{/admin/quizzes/add}"
+          method="post"
+          th:object="${quiz}"
+        >
+          <div class="mb-3">
+            <label class="form-label fw-bold">Quiz Title</label>
+            <input
+              type="text"
+              th:field="*{title}"
+              class="form-control"
+              placeholder="e.g. Science Quiz"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Description</label>
+            <textarea
+              th:field="*{description}"
+              class="form-control"
+              rows="2"
+              placeholder="Brief description..."
+            ></textarea>
+          </div>
+          <div class="row g-3 mb-4">
+            <!-- ✅ Category is now optional — not used for question filtering -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold">
+                Category <span class="text-muted fw-normal">(optional)</span>
+              </label>
+              <input
+                type="text"
+                th:field="*{category}"
+                class="form-control"
+                placeholder="e.g. Science"
+              />
+            </div>
+            <!-- ✅ Difficulty is now optional — not used for question filtering -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold">
+                Difficulty <span class="text-muted fw-normal">(optional)</span>
+              </label>
+              <select th:field="*{difficulty}" class="form-select">
+                <option value="">None</option>
+                <option
+                  th:each="d : ${difficulties}"
+                  th:value="${d}"
+                  th:text="${d}"
+                ></option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Duration (minutes)</label>
+              <input
+                type="number"
+                th:field="*{duration}"
+                class="form-control"
+                min="1"
+                max="120"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Total Questions</label>
+              <input
+                type="number"
+                th:field="*{totalQuestions}"
+                class="form-control"
+                min="1"
+                max="100"
+                required
+              />
+            </div>
+          </div>
+          <!-- Info note explaining how questions are now picked -->
+          <div class="alert alert-info py-2 mb-3" style="font-size: 0.9rem">
+            <i class="fas fa-info-circle me-1"></i>
+            Questions are randomly selected from
+            <strong>all available questions</strong> in the database up to the
+            <strong>Total Questions</strong> limit.
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="fas fa-save me-2"></i>Create Quiz
+            </button>
+            <a
+              th:href="@{/admin/quizzes}"
+              class="btn btn-outline-secondary px-4"
+              >Cancel</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/darkmode.js}"></script>
+  </body>
+</html>

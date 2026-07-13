@@ -1,0 +1,186 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <!-- ===================== STUDENT NAVBAR ===================== -->
+    <nav
+      th:fragment="navbar"
+      class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm"
+    >
+      <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+          <i class="fas fa-brain me-2"></i>
+          QuizMaster
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#studentNavbar"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="studentNavbar">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/}">Home</a>
+            </li>
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+            </li>
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a class="nav-link" th:href="@{/quiz/select}">Quizzes</a>
+            </li>
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a class="nav-link" th:href="@{/leaderboard}">Leaderboard</a>
+            </li>
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a class="nav-link" th:href="@{/user/profile}">
+                <i class="fas fa-user-circle me-1"></i>
+                <span sec:authentication="name"></span>
+              </a>
+            </li>
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <form th:action="@{/auth/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm ms-2">
+                  Logout
+                </button>
+              </form>
+            </li>
+
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+              <a
+                class="btn btn-outline-light btn-sm ms-2"
+                th:href="@{/auth/login}"
+              >
+                Login
+              </a>
+            </li>
+
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+              <a
+                class="btn btn-primary btn-sm ms-2"
+                th:href="@{/auth/register}"
+              >
+                Register
+              </a>
+            </li>
+
+            <li class="nav-item ms-2">
+              <button
+                class="btn btn-outline-light btn-sm"
+                onclick="toggleDarkMode()"
+              >
+                <i class="fas fa-moon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===================== ADMIN NAVBAR ===================== -->
+    <nav
+      th:fragment="navbar-admin"
+      class="navbar navbar-expand-lg"
+      style="background: #0f172a"
+    >
+      <div class="container-fluid px-4">
+        <a
+          th:href="@{/admin/dashboard}"
+          class="navbar-brand text-white fw-bold"
+        >
+          <i class="fas fa-brain me-2 text-primary"></i>
+          QuizMaster
+          <span class="badge bg-primary ms-2">ADMIN</span>
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#adminNavbar"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="adminNavbar">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link text-light" th:href="@{/admin/dashboard}">
+                <i class="fas fa-tachometer-alt me-1"></i>
+                Dashboard
+              </a>
+            </li>
+
+            <!-- ✅ Quizzes removed from admin navbar -->
+
+            <li class="nav-item">
+              <a class="nav-link text-light" th:href="@{/admin/questions}">
+                <i class="fas fa-question-circle me-1"></i>
+                Questions
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-light" th:href="@{/admin/users}">
+                <i class="fas fa-users me-1"></i>
+                Users
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-light" th:href="@{/admin/results}">
+                <i class="fas fa-chart-line me-1"></i>
+                Results
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-light" th:href="@{/leaderboard}">
+                <i class="fas fa-trophy me-1"></i>
+                Leaderboard
+              </a>
+            </li>
+          </ul>
+
+          <ul class="navbar-nav align-items-center">
+            <li class="nav-item me-3">
+              <span class="nav-link text-light" style="cursor: default">
+                <i class="fas fa-user-circle me-1"></i>
+                <span sec:authentication="name"></span>
+              </span>
+            </li>
+
+            <li class="nav-item">
+              <form th:action="@{/auth/logout}" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i class="fas fa-sign-out-alt me-1"></i>
+                  Logout
+                </button>
+              </form>
+            </li>
+
+            <li class="nav-item ms-2">
+              <button
+                class="btn btn-outline-light btn-sm"
+                onclick="toggleDarkMode()"
+              >
+                <i class="fas fa-moon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard - QuizMaster</title>
+    <!-- Bootstrap FIRST -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <!-- Your custom CSS AFTER Bootstrap so it overrides it -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin.css}" />
+  </head>
+  <body>
+    <div th:replace="~{fragments/navbar :: navbar-admin}"></div>
+    <div class="container py-5">
+      <div class="mb-5">
+        <h2 class="fw-bold">
+          Welcome, <span th:text="${adminName}" class="text-primary"></span>!
+        </h2>
+        <p class="text-muted">Here is your personal admin overview</p>
+      </div>
+
+      <!-- Personal Stats -->
+      <h5 class="fw-bold mb-3 text-muted">MY STATS</h5>
+      <div class="row g-4 mb-5">
+        <div class="col-md-3">
+          <div class="admin-stat-card p-4 text-center">
+            <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+            <h3 class="fw-bold" th:text="${myQuestions}"></h3>
+            <p class="text-muted mb-0">My Questions</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-stat-card p-4 text-center">
+            <i class="fas fa-layer-group fa-2x text-success mb-2"></i>
+            <h3 class="fw-bold" th:text="${myQuizzes}"></h3>
+            <p class="text-muted mb-0">My Quizzes</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-stat-card p-4 text-center">
+            <i class="fas fa-users fa-2x text-warning mb-2"></i>
+            <h3 class="fw-bold" th:text="${totalUsers}"></h3>
+            <p class="text-muted mb-0">Total Users</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-stat-card p-4 text-center">
+            <i class="fas fa-clipboard-list fa-2x text-info mb-2"></i>
+            <h3 class="fw-bold" th:text="${totalAttempts}"></h3>
+            <p class="text-muted mb-0">Total Attempts</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <h5 class="fw-bold mb-3 text-muted">QUICK ACTIONS</h5>
+      <div class="row g-4">
+        <div class="col-md-3">
+          <div class="admin-action-card p-4 text-center">
+            <i class="fas fa-plus-circle fa-2x text-primary mb-3"></i>
+            <h5>Add Question</h5>
+            <a th:href="@{/admin/questions/add}" class="btn btn-primary w-100"
+              >Go</a
+            >
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-action-card p-4 text-center">
+            <i class="fas fa-list fa-2x text-success mb-3"></i>
+            <h5>My Questions</h5>
+            <a th:href="@{/admin/questions}" class="btn btn-success w-100"
+              >Go</a
+            >
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-action-card p-4 text-center">
+            <i class="fas fa-layer-group fa-2x text-warning mb-3"></i>
+            <h5>My Quizzes</h5>
+            <a th:href="@{/admin/quizzes}" class="btn btn-warning w-100">Go</a>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="admin-action-card p-4 text-center">
+            <i class="fas fa-users fa-2x text-info mb-3"></i>
+            <h5>All Users</h5>
+            <a th:href="@{/admin/users}" class="btn btn-info w-100">Go</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Dark mode JS -->
+    <script th:src="@{/js/darkmode.js}"></script>
+  </body>
+</html>

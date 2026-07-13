@@ -1,0 +1,373 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quiz</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #f1f5f9;
+        padding-top: 80px;
+        font-family: sans-serif;
+      }
+      .timer-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #6366f1;
+        color: white;
+        padding: 14px 24px;
+        z-index: 9999;
+        display: flex;
+        justify-content: space-between;
+      }
+      .quiz-wrap {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .q-box {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        background: #f8fafc;
+        font-size: 1rem;
+        font-weight: 500;
+        user-select: none;
+      }
+      .option:hover {
+        border-color: #6366f1;
+        background: #eef2ff;
+      }
+      .option.selected {
+        border-color: #6366f1;
+        background: #eef2ff;
+      }
+      .opt-lbl {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+      .option.selected .opt-lbl {
+        background: #6366f1;
+        color: white;
+      }
+      .opt-text {
+        pointer-events: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .btn {
+        padding: 10px 24px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .btn-prev {
+        background: #e2e8f0;
+        color: #475569;
+      }
+      .btn-next {
+        background: #6366f1;
+        color: white;
+      }
+      .btn-submit {
+        background: #10b981;
+        color: white;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="timer-bar">
+      <span id="quizTitle"></span>
+      <span
+        id="timer"
+        style="font-family: monospace; font-size: 1.2rem; font-weight: 700"
+        >00:00</span
+      >
+    </div>
+
+    <div class="quiz-wrap">
+      <div class="bg-white rounded-3 p-3 mb-3 shadow-sm">
+        <div class="d-flex justify-content-between mb-1">
+          <span
+            ><strong
+              >Question <span id="qNum">1</span> of
+              <span id="qTotal"></span></strong
+          ></span>
+          <span id="qPct" style="color: #64748b">0%</span>
+        </div>
+        <div style="background: #e2e8f0; border-radius: 99px; height: 8px">
+          <div
+            id="qBar"
+            style="
+              background: #6366f1;
+              height: 8px;
+              border-radius: 99px;
+              width: 0%;
+              transition: width 0.3s;
+            "
+          ></div>
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div
+        style="display: flex; justify-content: space-between; margin-top: 20px"
+      >
+        <button class="btn btn-prev" id="prevBtn" onclick="prevQ()" disabled>
+          ← Previous
+        </button>
+        <button class="btn btn-next" id="nextBtn" onclick="nextQ()">
+          Next →
+        </button>
+        <button
+          class="btn btn-submit hidden"
+          id="submitBtn"
+          onclick="doSubmit()"
+        >
+          Submit Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- ✅ FIXED: removed rawQuestions inline JSON — caused infinite loop with Hibernate lazy relations -->
+    <script th:inline="javascript">
+      var QUIZ_ID  = [[${quiz.id}]];
+      var DURATION = [[${durationSeconds}]];
+    </script>
+
+    <!-- Questions are safely passed via HTML data attributes — no Jackson serialization -->
+    <div id="questionData" style="display: none">
+      <div
+        th:each="q, s : ${questions}"
+        th:attr="data-index=${s.index},
+                  data-id=${q.id},
+                  data-text=${q.questionText},
+                  data-a=${q.optionA},
+                  data-b=${q.optionB},
+                  data-c=${q.optionC},
+                  data-d=${q.optionD}"
+        class="qdata"
+      ></div>
+    </div>
+
+    <script>
+      var cur = 0;
+      var answers = {};
+      var timeLeft = DURATION;
+      var started = Date.now();
+      var ticker = null;
+      var questions = [];
+
+      window.addEventListener("load", function () {
+        // Read questions from hidden div
+        var nodes = document.querySelectorAll(".qdata");
+        nodes.forEach(function (n) {
+          questions.push({
+            index: parseInt(n.getAttribute("data-index")),
+            id: n.getAttribute("data-id"),
+            text: n.getAttribute("data-text"),
+            a: n.getAttribute("data-a"),
+            b: n.getAttribute("data-b"),
+            c: n.getAttribute("data-c"),
+            d: n.getAttribute("data-d"),
+          });
+        });
+
+        document.getElementById("qTotal").textContent = questions.length;
+
+        // Build question HTML in JS (no Thymeleaf interference)
+        var container = document.getElementById("questionsContainer");
+        questions.forEach(function (q, i) {
+          var div = document.createElement("div");
+          div.className = "q-box" + (i > 0 ? " hidden" : "");
+          div.id = "slide" + i;
+          div.innerHTML =
+            '<p style="font-size:1.1rem; font-weight:600; margin-bottom:20px;">' +
+            '<span style="color:#6366f1;">' +
+            (i + 1) +
+            ". </span>" +
+            escHtml(q.text) +
+            "</p>" +
+            makeOption(q.id, "A", q.a) +
+            makeOption(q.id, "B", q.b) +
+            makeOption(q.id, "C", q.c) +
+            makeOption(q.id, "D", q.d);
+          container.appendChild(div);
+        });
+
+        // Attach clicks AFTER building HTML
+        document.querySelectorAll(".option").forEach(function (el) {
+          el.onclick = function () {
+            var qid = this.getAttribute("data-qid");
+            var val = this.getAttribute("data-val");
+            document
+              .querySelectorAll('.option[data-qid="' + qid + '"]')
+              .forEach(function (o) {
+                o.classList.remove("selected");
+              });
+            this.classList.add("selected");
+            answers[qid] = val;
+          };
+        });
+
+        goTo(0);
+        startTimer();
+      });
+
+      function makeOption(qid, letter, text) {
+        return (
+          '<div class="option" data-qid="' +
+          qid +
+          '" data-val="' +
+          letter +
+          '">' +
+          '<div class="opt-lbl">' +
+          letter +
+          "</div>" +
+          '<span class="opt-text">' +
+          escHtml(text) +
+          "</span>" +
+          "</div>"
+        );
+      }
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function goTo(idx) {
+        for (var i = 0; i < questions.length; i++) {
+          var s = document.getElementById("slide" + i);
+          if (s) s.classList.add("hidden");
+        }
+        var t = document.getElementById("slide" + idx);
+        if (t) t.classList.remove("hidden");
+
+        cur = idx;
+
+        document.getElementById("qNum").textContent = idx + 1;
+        var pct = Math.round((idx / questions.length) * 100);
+        document.getElementById("qBar").style.width = pct + "%";
+        document.getElementById("qPct").textContent = pct + "% done";
+
+        document.getElementById("prevBtn").disabled = idx === 0;
+
+        if (idx === questions.length - 1) {
+          document.getElementById("nextBtn").classList.add("hidden");
+          document.getElementById("submitBtn").classList.remove("hidden");
+        } else {
+          document.getElementById("nextBtn").classList.remove("hidden");
+          document.getElementById("submitBtn").classList.add("hidden");
+        }
+      }
+
+      function nextQ() {
+        if (cur < questions.length - 1) goTo(cur + 1);
+      }
+      function prevQ() {
+        if (cur > 0) goTo(cur - 1);
+      }
+
+      function startTimer() {
+        tick();
+        ticker = setInterval(function () {
+          timeLeft--;
+          tick();
+          if (timeLeft <= 0) {
+            clearInterval(ticker);
+            alert("Time is up!");
+            doSubmit();
+          }
+        }, 1000);
+      }
+
+      function tick() {
+        var m = Math.floor(timeLeft / 60);
+        var s = timeLeft % 60;
+        var el = document.getElementById("timer");
+        if (el) {
+          el.textContent =
+            String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+          el.style.color = timeLeft <= 30 ? "#ef4444" : "white";
+        }
+      }
+
+      function doSubmit() {
+        clearInterval(ticker);
+        var taken = Math.round((Date.now() - started) / 1000);
+        var list = [];
+        questions.forEach(function (q) {
+          list.push({
+            questionId: parseInt(q.id),
+            selectedAnswer: answers[q.id] || null,
+          });
+        });
+
+        var payload = { quizId: QUIZ_ID, answers: list, timeTaken: taken };
+
+        var btn = document.getElementById("submitBtn");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Submitting...";
+        }
+
+        fetch("/quiz/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function (url) {
+            window.location.href = url;
+          })
+          .catch(function (err) {
+            alert("Submit failed: " + err.message);
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = "Submit Quiz";
+            }
+          });
+      }
+    </script>
+  </body>
+</html>

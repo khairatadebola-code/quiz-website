@@ -1,0 +1,138 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quiz Result - QuizMaster</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-5" style="max-width: 900px">
+      <!-- Score Card -->
+      <div
+        class="result-hero text-center p-5 mb-5"
+        th:classappend="${passed} ? 'result-pass' : 'result-fail'"
+      >
+        <div class="result-icon mb-3">
+          <i
+            th:class="${passed} ? 'fas fa-trophy fa-4x text-warning' : 'fas fa-times-circle fa-4x text-danger'"
+          ></i>
+        </div>
+        <h1
+          class="display-4 fw-bold"
+          th:text="${passed} ? 'Congratulations!' : 'Better Luck Next Time'"
+        ></h1>
+        <p
+          class="lead"
+          th:text="${passed} ? 'You passed the quiz!' : 'You did not pass this time'"
+        ></p>
+
+        <div class="score-circle mx-auto my-4">
+          <span
+            class="score-number"
+            th:text="${#numbers.formatDecimal(attempt.percentage, 1, 1)} + '%'"
+          ></span>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-6 col-md-3">
+            <div class="result-stat">
+              <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+              <div
+                class="stat-number text-success"
+                th:text="${attempt.correctAnswers}"
+              ></div>
+              <div class="stat-label">Correct</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="result-stat">
+              <i class="fas fa-times-circle text-danger fa-2x mb-2"></i>
+              <div
+                class="stat-number text-danger"
+                th:text="${attempt.wrongAnswers}"
+              ></div>
+              <div class="stat-label">Wrong</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="result-stat">
+              <i class="fas fa-minus-circle text-warning fa-2x mb-2"></i>
+              <div
+                class="stat-number text-warning"
+                th:text="${attempt.unansweredQuestions}"
+              ></div>
+              <div class="stat-label">Unanswered</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="result-stat">
+              <i class="fas fa-star text-info fa-2x mb-2"></i>
+              <div
+                class="stat-number text-info"
+                th:text="${attempt.score}"
+              ></div>
+              <div class="stat-label">Points</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+          <a th:href="@{/quiz/select}" class="btn btn-primary btn-lg">
+            <i class="fas fa-redo me-2"></i>Try Another Quiz
+          </a>
+          <a th:href="@{/user/history}" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-history me-2"></i>View History
+          </a>
+        </div>
+      </div>
+
+      <!-- Answer Review -->
+      <h3 class="fw-bold mb-4">Answer Review</h3>
+      <div class="answer-review">
+        <div
+          th:each="answer, stat : ${answers}"
+          class="review-item p-4 mb-3"
+          th:classappend="${answer.isCorrect} ? 'review-correct' : 'review-incorrect'"
+        >
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="fw-bold mb-0">
+              Question <span th:text="${stat.index + 1}"></span>
+            </h6>
+            <span th:if="${answer.isCorrect}" class="badge bg-success">
+              <i class="fas fa-check me-1"></i>Correct
+            </span>
+            <span th:unless="${answer.isCorrect}" class="badge bg-danger">
+              <i class="fas fa-times me-1"></i>Incorrect
+            </span>
+          </div>
+          <p class="mb-2" th:text="${answer.question.questionText}"></p>
+          <div class="d-flex gap-3 flex-wrap">
+            <span class="answer-tag your-answer">
+              <strong>Your Answer:</strong>
+              <span
+                th:text="${answer.selectedAnswer != null ? answer.selectedAnswer : 'Not answered'}"
+              ></span>
+            </span>
+            <span class="answer-tag correct-answer">
+              <strong>Correct:</strong>
+              <span th:text="${answer.question.correctAnswer}"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/darkmode.js}"></script>
+  </body>
+</html>
